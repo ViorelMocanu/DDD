@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<title>DeDeDe Analytics Setup</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+		<style>
+			/* Layout: one reading column. A sticky progress strip on top, three parts (Tag Manager, Analytics, Ads),
+   each a list of numbered steps with a checkbox. The site's own navy, signal yellow and coral carry the identity. */
+			:root {
+				--bg: #f3f5fb;
+				--surface: #ffffff;
+				--fg: #0c1b45;
+				--muted: #55618a;
+				--line: #d5dbee;
+				--navy: #0c1b45;
+				--on-navy: #f3f5fb;
+				--yellow: #ffdf3d;
+				--on-yellow: #0c1b45;
+				--coral: #d8365a;
+				--done: #1f7a4d;
+				--code-bg: #e8ecf8;
+				--note-bg: #fff6c7;
+				--note-fg: #4a3d00;
+				--display: "Archivo", "Segoe UI", system-ui, sans-serif;
+				--body: "Archivo", "Segoe UI", system-ui, sans-serif;
+				--mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+			}
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme="light"]) {
+					--bg: #091437;
+					--surface: #101f52;
+					--fg: #eef1fb;
+					--muted: #a6b1d9;
+					--line: #263674;
+					--navy: #050c26;
+					--on-navy: #eef1fb;
+					--yellow: #ffdf3d;
+					--on-yellow: #0c1b45;
+					--coral: #ff7592;
+					--done: #5fd79b;
+					--code-bg: #1a2b68;
+					--note-bg: #3a3206;
+					--note-fg: #ffe98a;
+					color-scheme: dark;
+				}
+			}
+			:root[data-theme="dark"] {
+				--bg: #091437;
+				--surface: #101f52;
+				--fg: #eef1fb;
+				--muted: #a6b1d9;
+				--line: #263674;
+				--navy: #050c26;
+				--on-navy: #eef1fb;
+				--yellow: #ffdf3d;
+				--on-yellow: #0c1b45;
+				--coral: #ff7592;
+				--done: #5fd79b;
+				--code-bg: #1a2b68;
+				--note-bg: #3a3206;
+				--note-fg: #ffe98a;
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				background: var(--bg);
+				color: var(--fg);
+				font-family: var(--body);
+				font-size: 16px;
+				line-height: 1.55;
+			}
+			body::before {
+				content: "";
+				position: fixed;
+				inset: 0 0 auto;
+				height: env(safe-area-inset-top, 0px);
+				z-index: 10;
+				background: var(--navy);
+			}
+			.wrap {
+				max-width: 760px;
+				margin: 0 auto;
+				padding-left: max(16px, env(safe-area-inset-left, 0px));
+				padding-right: max(16px, env(safe-area-inset-right, 0px));
+			}
+
+			.bar {
+				position: sticky;
+				top: env(safe-area-inset-top, 0px);
+				z-index: 5;
+				background: var(--navy);
+				color: var(--on-navy);
+			}
+			.bar .wrap {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				padding-block: 10px;
+			}
+			.bar strong {
+				font-weight: 800;
+				letter-spacing: 0.01em;
+				white-space: nowrap;
+			}
+			.bar strong sup {
+				color: var(--yellow);
+			}
+			.track {
+				flex: 1;
+				min-width: 0;
+				height: 8px;
+				border-radius: 4px;
+				background: rgba(255, 255, 255, 0.18);
+				overflow: hidden;
+			}
+			.fill {
+				height: 100%;
+				width: 0;
+				background: var(--yellow);
+				transition: width 0.25s ease;
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.fill {
+					transition: none;
+				}
+			}
+			.count {
+				font-family: var(--mono);
+				font-size: 13px;
+				font-variant-numeric: tabular-nums;
+				white-space: nowrap;
+			}
+
+			header.intro {
+				padding-block: 40px 8px;
+			}
+			h1 {
+				font-family: var(--display);
+				font-weight: 800;
+				font-size: clamp(30px, 6vw, 44px);
+				line-height: 1.05;
+				margin: 0 0 14px;
+				text-wrap: balance;
+			}
+			h1 em {
+				font-style: normal;
+				background: var(--yellow);
+				color: var(--on-yellow);
+				padding: 0 0.18em;
+			}
+			.lede {
+				font-size: 18px;
+				color: var(--muted);
+				max-width: 62ch;
+				margin: 0;
+			}
+			.facts {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+				gap: 12px;
+				margin: 26px 0 0;
+				padding: 0;
+				list-style: none;
+			}
+			.facts li {
+				border-top: 3px solid var(--navy);
+				padding-top: 10px;
+				font-size: 14px;
+				color: var(--muted);
+			}
+			.facts b {
+				display: block;
+				color: var(--fg);
+				font-size: 15px;
+			}
+
+			section.part {
+				padding-block: 34px 0;
+			}
+			.eyebrow {
+				font-family: var(--mono);
+				font-size: 12px;
+				text-transform: uppercase;
+				letter-spacing: 0.12em;
+				color: var(--coral);
+				margin: 0 0 4px;
+			}
+			h2 {
+				font-family: var(--display);
+				font-weight: 800;
+				font-size: 26px;
+				line-height: 1.15;
+				margin: 0 0 6px;
+				text-wrap: balance;
+			}
+			.where {
+				margin: 0 0 18px;
+				color: var(--muted);
+				font-size: 15px;
+			}
+			.where a {
+				color: inherit;
+			}
+
+			ol.steps {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+				counter-reset: none;
+			}
+			.step {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				display: grid;
+				grid-template-columns: auto 1fr;
+				gap: 0 14px;
+				padding: 16px;
+			}
+			.step > label {
+				display: flex;
+				align-items: flex-start;
+				cursor: pointer;
+			}
+			.step input[type="checkbox"] {
+				appearance: none;
+				width: 28px;
+				height: 28px;
+				margin: 0;
+				border: 2px solid var(--navy);
+				border-radius: 50%;
+				background: var(--surface);
+				display: grid;
+				place-content: center;
+				cursor: pointer;
+				font: 800 13px var(--mono);
+				color: var(--fg);
+			}
+			:root[data-theme="dark"] .step input[type="checkbox"] {
+				border-color: var(--muted);
+			}
+			@media (prefers-color-scheme: dark) {
+				:root:not([data-theme="light"]) .step input[type="checkbox"] {
+					border-color: var(--muted);
+				}
+			}
+			.step input[type="checkbox"]::before {
+				content: attr(data-n);
+			}
+			.step input[type="checkbox"]:checked {
+				background: var(--done);
+				border-color: var(--done);
+			}
+			.step input[type="checkbox"]:checked::before {
+				content: "\2713";
+				color: var(--surface);
+				font-size: 16px;
+			}
+			.step input[type="checkbox"]:focus-visible,
+			button:focus-visible,
+			a:focus-visible {
+				outline: 3px solid var(--coral);
+				outline-offset: 2px;
+			}
+			.body {
+				min-width: 0;
+			}
+			.step h3 {
+				font-size: 18px;
+				font-weight: 600;
+				margin: 1px 0 6px;
+				line-height: 1.3;
+			}
+			.step.done h3 {
+				color: var(--muted);
+				text-decoration: line-through;
+				text-decoration-thickness: 1px;
+			}
+			.step p {
+				margin: 0 0 10px;
+			}
+			.step p:last-child,
+			.step ul:last-child,
+			.step .tbl:last-child {
+				margin-bottom: 0;
+			}
+			.path {
+				font-size: 14px;
+				color: var(--muted);
+				margin: 0 0 10px;
+			}
+			.path b {
+				color: var(--fg);
+				font-weight: 600;
+			}
+			.step ul {
+				margin: 0 0 10px;
+				padding-left: 20px;
+			}
+			.step li {
+				margin-bottom: 4px;
+			}
+
+			.tbl {
+				overflow-x: auto;
+				margin: 0 0 10px;
+			}
+			table {
+				border-collapse: collapse;
+				width: 100%;
+				font-size: 14px;
+			}
+			th,
+			td {
+				text-align: left;
+				padding: 7px 10px 7px 0;
+				border-bottom: 1px solid var(--line);
+				vertical-align: middle;
+			}
+			th {
+				font-family: var(--mono);
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				color: var(--muted);
+				font-weight: 400;
+			}
+
+			.copy {
+				font-family: var(--mono);
+				font-size: 13px;
+				background: var(--code-bg);
+				color: var(--fg);
+				border: 1px solid transparent;
+				border-radius: 5px;
+				padding: 2px 7px;
+				cursor: copy;
+				white-space: nowrap;
+			}
+			.copy:hover {
+				border-color: var(--muted);
+			}
+			.copy.ok {
+				background: var(--done);
+				color: var(--surface);
+			}
+			code {
+				font-family: var(--mono);
+				font-size: 13px;
+				background: var(--code-bg);
+				border-radius: 5px;
+				padding: 2px 6px;
+			}
+
+			.note {
+				background: var(--note-bg);
+				color: var(--note-fg);
+				border-radius: 8px;
+				padding: 10px 12px;
+				font-size: 14px;
+				margin: 0 0 10px;
+			}
+			.note b {
+				font-weight: 600;
+			}
+			.status {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-left: 6px solid var(--done);
+				border-radius: 10px;
+				padding: 14px 16px;
+				margin: 26px 0 0;
+			}
+			.status b {
+				font-weight: 600;
+			}
+			.status p {
+				margin: 0 0 6px;
+			}
+			.status p:last-child {
+				margin: 0;
+			}
+			.tag {
+				display: inline-block;
+				font-family: var(--mono);
+				font-size: 11px;
+				text-transform: uppercase;
+				letter-spacing: 0.08em;
+				border-radius: 4px;
+				padding: 2px 7px;
+				margin: 0 0 8px;
+			}
+			.tag.seen {
+				background: var(--done);
+				color: var(--surface);
+			}
+			.tag.next {
+				background: var(--yellow);
+				color: var(--on-yellow);
+			}
+			.tag.fix {
+				background: var(--coral);
+				color: var(--surface);
+			}
+			.found {
+				background: var(--surface);
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				padding: 16px;
+				display: flex;
+				flex-direction: column;
+				gap: 14px;
+			}
+			.found h3 {
+				font-size: 17px;
+				font-weight: 600;
+				margin: 0 0 4px;
+			}
+			.found p {
+				margin: 0 0 6px;
+			}
+			.found div > p:last-child {
+				margin: 0;
+			}
+			.hint {
+				font-size: 13px;
+				color: var(--muted);
+				margin: 14px 0 0;
+			}
+
+			footer {
+				padding-block: 34px 48px;
+			}
+			.finish {
+				background: var(--navy);
+				color: var(--on-navy);
+				border-radius: 10px;
+				padding: 20px;
+			}
+			.finish h2 {
+				color: var(--yellow);
+				font-size: 22px;
+			}
+			.finish p {
+				margin: 0;
+			}
+			.reset {
+				margin-top: 16px;
+				background: none;
+				border: 1px solid var(--line);
+				color: var(--muted);
+				border-radius: 6px;
+				padding: 6px 12px;
+				font: inherit;
+				font-size: 13px;
+				cursor: pointer;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="bar">
+			<div class="wrap">
+				<strong>de<sup>3</sup> setup</strong>
+				<div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+				<span class="count" id="count" aria-live="polite">0 / 11</span>
+			</div>
+		</div>
+
+		<div class="wrap">
+			<header class="intro">
+				<h1>Turn the new site events into <em>audiences</em></h1>
+				<p class="lede">The site already reports phone, WhatsApp and email clicks, and the problem type on every sent form. Nothing reaches Google until Tag Manager is told to forward them. That part is yours: eleven steps, about 30 minutes.</p>
+				<ul class="facts">
+					<li><b>Already done</b>The events are live on dedede.ro and the consent banner gates them correctly.</li>
+					<li><b>You need</b>Edit access to Tag Manager, Google Analytics and Google Ads.</li>
+					<li><b>Good to know</b>Google renames menus often. If a label differs, look for the closest match.</li>
+				</ul>
+				<div class="status">
+					<p><b>Where you are (11 Nov, afternoon):</b> steps 1 to 6 are done. The container is published, the dimension is saved, and a phone click on the live site was seen arriving in Analytics as <code>contact_phone</code>. Step 11 is done too: the repository work is closed.</p>
+					<p><b>Today, no waiting needed:</b> step 8 (link Ads, Google signals).</p>
+					<p><b>Tomorrow:</b> step 7. Star exactly three events once they appear: <code>generate_lead</code>, <code>contact_phone</code>, <code>contact_whatsapp</code>. Then step 9.</p>
+					<p><b>New (13 Nov):</b> the DeDeDe.ro Ads account is confirmed as the owner of <code>AW-10780123066</code>. Its conversion actions need tidying: see the extra part at the bottom, steps 12 to 15.</p>
+				</div>
+				<p class="hint">Tap a grey value to copy it. Ticks are remembered in this browser only.</p>
+			</header>
+
+			<section class="part">
+				<p class="eyebrow">Part 1 of 3</p>
+				<h2>Google Tag Manager</h2>
+				<p class="where">Open <a href="https://tagmanager.google.com/" target="_blank" rel="noopener">tagmanager.google.com</a> and pick the container <code>GTM-NGTSNLX</code>.</p>
+				<ol class="steps">
+					<li class="step">
+						<label><input type="checkbox" id="s1" data-n="1" aria-label="Step 1 done" /></label>
+						<div class="body">
+							<span class="tag seen">Seen in your screenshots</span>
+							<h3>Create the variable that reads the problem type</h3>
+							<p class="path"><b>Variables</b> &rsaquo; User-Defined Variables &rsaquo; <b>New</b> &rsaquo; Data Layer Variable</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Field</th>
+										<th>Value</th>
+									</tr>
+									<tr>
+										<td>Variable name (top left)</td>
+										<td><button class="copy">tip_problema</button></td>
+									</tr>
+									<tr>
+										<td>Data Layer Variable Name</td>
+										<td><button class="copy">tip_problema</button></td>
+									</tr>
+									<tr>
+										<td>Data Layer Version</td>
+										<td>Version 2</td>
+									</tr>
+								</table>
+							</div>
+							<p>Save.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s2" data-n="2" aria-label="Step 2 done" /></label>
+						<div class="body">
+							<span class="tag seen">Seen in your screenshots</span>
+							<h3>Create four triggers</h3>
+							<p class="path"><b>Triggers</b> &rsaquo; <b>New</b> &rsaquo; Custom Event &rsaquo; "All Custom Events"</p>
+							<p>Repeat four times. The event name must match exactly, including capitals.</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Trigger name</th>
+										<th>Event name</th>
+									</tr>
+									<tr>
+										<td><button class="copy">Event - contactTelefon</button></td>
+										<td><button class="copy">contactTelefon</button></td>
+									</tr>
+									<tr>
+										<td><button class="copy">Event - contactWhatsapp</button></td>
+										<td><button class="copy">contactWhatsapp</button></td>
+									</tr>
+									<tr>
+										<td><button class="copy">Event - contactEmail</button></td>
+										<td><button class="copy">contactEmail</button></td>
+									</tr>
+									<tr>
+										<td><button class="copy">Event - formularTrimis</button></td>
+										<td><button class="copy">formularTrimis</button></td>
+									</tr>
+								</table>
+							</div>
+							<p class="note"><b>Check first:</b> a trigger for <code>formularTrimis</code> may already exist, since your container already reacts to the form. If it does, reuse it and create only the other three.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s3" data-n="3" aria-label="Step 3 done" /></label>
+						<div class="body">
+							<span class="tag seen">Seen in your screenshots</span>
+							<h3>Create four Analytics event tags</h3>
+							<p class="path"><b>Tags</b> &rsaquo; <b>New</b> &rsaquo; Google Analytics &rsaquo; Google Analytics: GA4 Event</p>
+							<p>Measurement ID for all four: <button class="copy">G-6GTBW520N1</button></p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Tag name</th>
+										<th>Event name</th>
+										<th>Trigger</th>
+									</tr>
+									<tr>
+										<td><button class="copy">GA4 - contact_phone</button></td>
+										<td><button class="copy">contact_phone</button></td>
+										<td>contactTelefon</td>
+									</tr>
+									<tr>
+										<td><button class="copy">GA4 - contact_whatsapp</button></td>
+										<td><button class="copy">contact_whatsapp</button></td>
+										<td>contactWhatsapp</td>
+									</tr>
+									<tr>
+										<td><button class="copy">GA4 - contact_email</button></td>
+										<td><button class="copy">contact_email</button></td>
+										<td>contactEmail</td>
+									</tr>
+									<tr>
+										<td><button class="copy">GA4 - generate_lead</button></td>
+										<td><button class="copy">generate_lead</button></td>
+										<td>formularTrimis</td>
+									</tr>
+								</table>
+							</div>
+							<p>On the <b>generate_lead</b> tag only, open <b>Event Parameters</b> and add one row:</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Parameter</th>
+										<th>Value</th>
+									</tr>
+									<tr>
+										<td><button class="copy">problem_type</button></td>
+										<td><button class="copy">{{tip_problema}}</button></td>
+									</tr>
+								</table>
+							</div>
+							<p class="note"><b>Check first:</b> if a GA4 tag already fires on <code>formularTrimis</code>, add the <code>problem_type</code> parameter to that tag and skip the fourth row. Two tags on the same trigger would count every lead twice in Analytics.</p>
+							<p>Leave the consent settings alone. GA4 tags already follow the visitor's Cookiebot choice.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s4" data-n="4" aria-label="Step 4 done" /></label>
+						<div class="body">
+							<span class="tag seen">Seen in your screenshots</span>
+							<h3>Test in Preview before publishing</h3>
+							<p class="path"><b>Preview</b> (top right) &rsaquo; enter <button class="copy">https://dedede.ro/contact/</button> &rsaquo; Connect</p>
+							<ul>
+								<li>Accept the cookies in the banner.</li>
+								<li>Click the phone number, the WhatsApp link and the email address in the footer. Cancel whatever app tries to open.</li>
+								<li>In the Preview window, each click shows its event on the left and its GA4 tag under "Tags Fired".</li>
+								<li>Send the form once. Click <code>formularTrimis</code> on the left, open the lead tag and confirm <code>problem_type</code> shows the option you chose.</li>
+							</ul>
+							<p class="note"><b>Mind the side effect:</b> the form test is a real submission. The office inbox gets a lead; use a name like "Test" so nobody calls it back.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s5" data-n="5" aria-label="Step 5 done" /></label>
+						<div class="body">
+							<span class="tag seen">Published</span>
+							<h3>Publish the container</h3>
+							<p class="path"><b>Submit</b> (top right, next to "Workspace Changes: 10") &rsaquo; Publish and Create Version</p>
+							<p>Version name suggestion: <button class="copy">Contact intent events</button>. From this moment real visitors' events reach Analytics.</p>
+							<p>Until you publish, only your own Preview session sends the new events. Those Preview hits are real, though, so Analytics has already received <code>generate_lead</code>, <code>contact_phone</code> and <code>contact_whatsapp</code> once each. That helps in step 7.</p>
+							<p>If you decide to apply the form trigger fix described under "Already in your container" below, do it before publishing so it goes out in the same version.</p>
+						</div>
+					</li>
+				</ol>
+			</section>
+
+			<section class="part">
+				<p class="eyebrow">Read once, act if you agree</p>
+				<h2>Already in your container</h2>
+				<p class="where">Your screenshots show older tags I could not see from the website. None of them blocks the steps, but three things are worth knowing.</p>
+				<div class="found">
+					<div>
+						<span class="tag fix">Likely over-counting</span>
+						<h3>One Ads conversion fires when the form is submitted, not when it succeeds</h3>
+						<p><code>WZC - GAds - Formular trimis cu succes</code> has two triggers. In your Preview it fired on message 37, <b>Form Submit</b>, which happens the moment someone presses the button. An invalid phone number or a refused submission still counts as a conversion in that Ads account.</p>
+						<p><b>Fix, if you agree:</b> open that tag and its GA4 twin <code>WZC - GA4 - Formular trimis cu succes</code>, and remove the trigger <code>11 - Trimitere Form Contact</code> from both. Keep <code>11 - Trigger custom trimitere contact</code>, which fires only after the server accepted the lead.</p>
+					</div>
+					<div>
+						<h3>The WZC tags overlap with the four new ones</h3>
+						<p>The <code>WZC - GA4 - Click ...</code> tags already send phone, WhatsApp and email clicks to Analytics under their own event names, and <code>12 - Măsoară conversia reală în GA</code> sends <code>conversieAcceptata</code> for each lead. Nothing is counted twice under one name, so nothing breaks. You just have two sets of events for the same actions.</p>
+						<p><b>My advice:</b> leave the WZC tags running for now and build everything new on the four <code>GA4 - ...</code> tags. The new ones come from the website's own code, are covered by tests, and carry the problem type. After a few weeks of data in both, pause the WZC GA4 tags.</p>
+					</div>
+					<div>
+						<h3>Find out who owns Ads account 16751219419</h3>
+						<p>The <code>WZC - GAds - ...</code> tags send conversions and remarketing data to a second Ads account, separate from <code>10780123066</code>. If that account belongs to the business, fine. If it belongs to an agency that no longer works for you, your visitors are filling someone else's audience lists, and those tags should be paused.</p>
+						<p>Do not delete them before checking: if campaigns in that account are still running, their bidding depends on these conversions.</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="part">
+				<p class="eyebrow">Part 2 of 3</p>
+				<h2>Google Analytics</h2>
+				<p class="where">Open <a href="https://analytics.google.com/" target="_blank" rel="noopener">analytics.google.com</a>, property <code>G-6GTBW520N1</code>, then the <b>Admin</b> cog at the bottom left.</p>
+				<ol class="steps">
+					<li class="step">
+						<label><input type="checkbox" id="s6" data-n="6" aria-label="Step 6 done" /></label>
+						<div class="body">
+							<h3>Register the problem type as a dimension</h3>
+							<p class="path">Admin &rsaquo; Data display &rsaquo; <b>Custom definitions</b> &rsaquo; Create custom dimension</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Field</th>
+										<th>Value</th>
+									</tr>
+									<tr>
+										<td>Dimension name</td>
+										<td><button class="copy">Problem type</button></td>
+									</tr>
+									<tr>
+										<td>Scope</td>
+										<td>Event</td>
+									</tr>
+									<tr>
+										<td>Event parameter</td>
+										<td><button class="copy">problem_type</button></td>
+									</tr>
+								</table>
+							</div>
+							<p>Your screenshot shows this form filled in correctly. Press <b>Save</b> (top right); the list behind it then shows one row instead of "0 of 0". The description is optional.</p>
+							<p>Without this, Analytics receives the value but cannot show it in reports or use it in audiences. It applies only to data collected from now on.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s7" data-n="7" aria-label="Step 7 done" /></label>
+						<div class="body">
+							<span class="tag next">Tomorrow</span>
+							<h3>Mark the events as key events</h3>
+							<p class="path">Admin &rsaquo; Data display &rsaquo; <b>Events</b> (there is no separate "Key events" entry any more; it is a tab on this page)</p>
+							<p class="note"><b>Close the "Create an event" panel with Cancel.</b> That panel builds a brand new event from rules. Your events already exist: Tag Manager sends them. Creating <code>generate_lead</code> there as well could produce a second copy of every lead.</p>
+							<p>Instead, mark the events Analytics has already received:</p>
+							<ul>
+								<li>On the Events page, look for a tab or list of <b>recent</b> or <b>all</b> events, next to the "Key events" tab you saw.</li>
+								<li>Find <code>generate_lead</code>, <code>contact_phone</code> and <code>contact_whatsapp</code>. Click the grey <b>star</b> at the start of each row (or the row's menu &rsaquo; "Mark as key event"). A filled star means it is a key event.</li>
+								<li>If they are not listed yet, that is only a delay. A new event name can take up to 24 hours to appear after its first hit. Your Preview test already sent each one, so check again tomorrow. Nothing is lost meanwhile: the events are collected either way.</li>
+							</ul>
+							<p>If Analytics asks for settings when you star an event:</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Setting</th>
+										<th>Choose</th>
+										<th>Why</th>
+									</tr>
+									<tr>
+										<td>Default key event value</td>
+										<td>Don't set a default value</td>
+										<td>$1 per lead is a made-up number and would show up as revenue. Set a value only if you know what a lead is worth.</td>
+									</tr>
+									<tr>
+										<td>Counting, <code>generate_lead</code></td>
+										<td>Once per event</td>
+										<td>Every sent form is a lead.</td>
+									</tr>
+									<tr>
+										<td>Counting, phone and WhatsApp</td>
+										<td>Once per session</td>
+										<td>People tap a number several times; that is still one person trying to reach you.</td>
+									</tr>
+								</table>
+							</div>
+							<p>I would leave <code>contact_email</code> as a plain event: an email click is the weakest signal of the four.</p>
+							<p>Your Key events tab already has about nine starred rows from the older setup, probably including <code>conversieAcceptata</code>. Leave them for now. Once <code>generate_lead</code> has data, unstar the older lead event so one lead is not counted as two key events.</p>
+							<p class="hint">I cannot see this screen myself, and Google changed it recently. If the star or the list is not where I describe, send me a screenshot of the Events page with the panel closed.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s8" data-n="8" aria-label="Step 8 done" /></label>
+						<div class="body">
+							<span class="tag next">Can be done today</span>
+							<h3>Connect Analytics to Google Ads</h3>
+							<p class="path">Admin &rsaquo; Product links &rsaquo; <b>Google Ads links</b></p>
+							<ul>
+								<li>You saw this entry in your Admin screen under Product links. Open it. If a link is already listed, click it and only check the switch below.</li>
+								<li>If the Ads account that runs the campaigns is not listed, choose <b>Link</b> &rsaquo; Choose Google Ads accounts. Only accounts where your Google login is an administrator appear. If the list is empty, you are logged in with a different address than the one that manages Ads.</li>
+								<li>Keep <b>Enable personalized advertising</b> switched on in the link. Without it audiences are not shared.</li>
+								<li>Then Admin &rsaquo; Data collection and modification &rsaquo; <b>Data collection</b> (also visible in your screenshot): turn on "Google signals data collection" if it is off, and accept the acknowledgement. Without it, Analytics audiences cannot be used for ads.</li>
+							</ul>
+							<p class="note"><b>Two Ads accounts fire on the site:</b> <code>10780123066</code> and <code>16751219419</code>. Link the one whose campaigns you want to retarget from. If only one is still in use, this is a good moment to retire the other tag.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s9" data-n="9" aria-label="Step 9 done" /></label>
+						<div class="body">
+							<h3>Build the audiences</h3>
+							<p class="path">Admin &rsaquo; Data display &rsaquo; <b>Audiences</b> &rsaquo; New audience &rsaquo; Create a custom audience</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Audience</th>
+										<th>Include</th>
+										<th>Exclude</th>
+									</tr>
+									<tr>
+										<td><b>Saw contact, did not write</b><br />the main retargeting list</td>
+										<td><code>page_view</code> where page location contains <code>/contact/</code></td>
+										<td><code>generate_lead</code></td>
+									</tr>
+									<tr>
+										<td><b>Called or wrote on WhatsApp</b></td>
+										<td><code>contact_phone</code> OR <code>contact_whatsapp</code></td>
+										<td>none</td>
+									</tr>
+									<tr>
+										<td><b>Sent a lead</b><br />to exclude from ads, or for follow-up offers</td>
+										<td><code>generate_lead</code></td>
+										<td>none</td>
+									</tr>
+									<tr>
+										<td><b>Lead by problem</b><br />one per type, only if volume allows</td>
+										<td><code>generate_lead</code> where Problem type equals a value below</td>
+										<td>none</td>
+									</tr>
+								</table>
+							</div>
+							<p>Problem type values: <button class="copy">dezinsectie</button> <button class="copy">dezinfectie</button> <button class="copy">deratizare</button> <button class="copy">all</button> ("all" is the option "Nu știu").</p>
+							<p>How the builder works, for the first audience:</p>
+							<ul>
+								<li><b>Include users when:</b> Add new condition &rsaquo; Events &rsaquo; <code>page_view</code> &rsaquo; Add parameter &rsaquo; <code>page_location</code> &rsaquo; contains &rsaquo; <code>/contact/</code>.</li>
+								<li><b>Add group to exclude</b> (bottom of the builder) &rsaquo; "Permanently exclude users when" &rsaquo; Events &rsaquo; <code>generate_lead</code>.</li>
+								<li>Name it on the top left, set the membership duration on the right, Save.</li>
+							</ul>
+							<p>An event or dimension only appears in the builder's picker after Analytics has processed it. If <code>generate_lead</code> or "Problem type" is missing from the list, wait a day after steps 5 and 6. The first audience can be created today with <code>conversieAcceptata</code> in the exclude group instead, and edited later.</p>
+							<p>Membership duration: 30 days is a sensible start for the first list; pest problems are urgent, so interest fades fast. Audiences fill from the day you create them, not backwards.</p>
+						</div>
+					</li>
+				</ol>
+			</section>
+
+			<section class="part">
+				<p class="eyebrow">Part 3 of 3</p>
+				<h2>Google Ads</h2>
+				<p class="where">Open <a href="https://ads.google.com/" target="_blank" rel="noopener">ads.google.com</a> in the account you linked in step 8. Come back a day or two after step 9.</p>
+				<ol class="steps">
+					<li class="step">
+						<label><input type="checkbox" id="s10" data-n="10" aria-label="Step 10 done" /></label>
+						<div class="body">
+							<h3>Confirm the audiences arrived</h3>
+							<p class="path">Tools &rsaquo; Shared library &rsaquo; <b>Audience manager</b></p>
+							<p>The lists from step 9 appear here with a size once they have members. Google will only serve ads to a list above a minimum size:</p>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Campaign type</th>
+										<th>Minimum active people</th>
+									</tr>
+									<tr>
+										<td>Display, YouTube</td>
+										<td>100</td>
+									</tr>
+									<tr>
+										<td>Search</td>
+										<td>1,000</td>
+									</tr>
+								</table>
+							</div>
+							<p>With modest traffic, expect the first list to qualify for Display well before Search, and the per-problem lists possibly never. That is normal for a local site.</p>
+							<p class="note">
+								<b>Do not import <code>generate_lead</code> as a second primary conversion.</b> The form already records an Ads conversion directly. Importing the Analytics one as primary too would count each lead twice and mislead bidding. Importing <code>contact_phone</code> or <code>contact_whatsapp</code> as secondary conversions is fine.
+							</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s11" data-n="11" aria-label="Step 11 done" /></label>
+						<div class="body">
+							<h3>Tell Claude it is published</h3>
+							<p>After step 5 at the earliest. I will then check the live site sends the new events to Analytics and close the work item in the repository (archive the OpenSpec change <code>contact-intent-events</code>).</p>
+						</div>
+					</li>
+				</ol>
+			</section>
+
+			<section class="part">
+				<p class="eyebrow">Extra part, from your Ads screenshots</p>
+				<h2>Tidy the Ads conversion actions</h2>
+				<p class="where">In the DeDeDe.ro account: Goals &rsaquo; Conversions &rsaquo; <b>Summary</b>. First set the date range to the last 30 days; yours is still on March 2025. Do steps 13 and 14 in one sitting: each change to primary actions makes the campaigns relearn for a week or two.</p>
+				<div class="found">
+					<div>
+						<span class="tag fix">What the screenshots show</span>
+						<h3>Three form actions, none of them recording</h3>
+						<p><code>Purchase (Form submission dedede.ro/contact/)</code> is Inactive and filed under Purchase, <code>Submit lead form pe DeDeDe</code> needs attention, <code>Website lead</code> has no recent conversions. Five call actions, with duplicates. All are Primary, so all steer bidding.</p>
+						<p>The website itself is fine: after the server accepts a lead it sends one conversion to <code>AW-10780123066</code> with the label below. An Ads conversion is only recorded when that visitor arrived through an ad click, so test submissions from a bookmark never show up here.</p>
+					</div>
+				</div>
+				<ol class="steps">
+					<li class="step">
+						<label><input type="checkbox" id="s12" data-n="12" aria-label="Step 12 done" /></label>
+						<div class="body">
+							<span class="tag next">Start here</span>
+							<h3>Find the action the website actually feeds</h3>
+							<p class="path">Submit lead form &rsaquo; <b>Website lead</b> &rsaquo; Data sources &rsaquo; Show setup</p>
+							<p>Look for the conversion label in the setup snippet. The website sends this one:</p>
+							<p><button class="copy">z7EnCLOqwPcCELq_rpQo</button></p>
+							<p>The action that shows this label is <b>the keeper</b>. I expect it to be <code>Website lead</code>. If it shows a different label, check <code>Submit lead form pe DeDeDe</code> and the Purchase one the same way, and tell me if none of the three matches.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s13" data-n="13" aria-label="Step 13 done" /></label>
+						<div class="body">
+							<h3>Leave one primary form action</h3>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Action</th>
+										<th>Do</th>
+									</tr>
+									<tr>
+										<td>The keeper from step 12</td>
+										<td>Stays Primary. Edit settings: Value &rsaquo; "Don't use a value" (US$1 is invented), Count &rsaquo; One.</td>
+									</tr>
+									<tr>
+										<td>The other two form actions</td>
+										<td>Edit settings &rsaquo; Action optimisation &rsaquo; <b>Secondary</b>.</td>
+									</tr>
+								</table>
+							</div>
+							<p>Secondary means: still visible in reports, no longer steering bids. It has the same effect on bidding as removing the action and is easy to undo, so prefer it over Remove. Once Purchase has no primary action, the "Misconfigured" Purchase goal stops applying to the campaigns.</p>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s14" data-n="14" aria-label="Step 14 done" /></label>
+						<div class="body">
+							<h3>Thin out the call actions</h3>
+							<div class="tbl">
+								<table>
+									<tr>
+										<th>Action</th>
+										<th>Do</th>
+										<th>Why</th>
+									</tr>
+									<tr>
+										<td><code>Calls from ads</code></td>
+										<td>Keep Primary</td>
+										<td>The only one that recorded a call.</td>
+									</tr>
+									<tr>
+										<td><code>Calls from ads (1)</code></td>
+										<td>Secondary</td>
+										<td>A duplicate.</td>
+									</tr>
+									<tr>
+										<td><code>A sunat la click pe reclamă cu apel</code></td>
+										<td>Secondary, if it shows 0 in the last 30 days</td>
+										<td>Same kind as the first. If it has calls, keep it Primary instead and tell me.</td>
+									</tr>
+									<tr>
+										<td><code>Call (0744 88 55 66)</code></td>
+										<td>Secondary</td>
+										<td>Inactive.</td>
+									</tr>
+									<tr>
+										<td><code>A sunat la un număr de pe site</code></td>
+										<td>Secondary</td>
+										<td>This type needs Google's number-swapping script on the site, which the site does not have.</td>
+									</tr>
+								</table>
+							</div>
+						</div>
+					</li>
+
+					<li class="step">
+						<label><input type="checkbox" id="s15" data-n="15" aria-label="Step 15 done" /></label>
+						<div class="body">
+							<span class="tag next">After steps 7 and 8</span>
+							<h3>Import phone and WhatsApp taps as secondary conversions</h3>
+							<p class="path">Goals &rsaquo; Conversions &rsaquo; Create conversion action &rsaquo; Import &rsaquo; Google Analytics 4 properties &rsaquo; Web</p>
+							<p>Tick <code>contact_phone</code> and <code>contact_whatsapp</code>, import, then set both to <b>Secondary</b>. They only appear in this list once they are key events in Analytics (step 7) and the accounts are linked (step 8).</p>
+							<p>This shows per campaign how many visitors tapped a number, without letting a tap count as a lead. Do not import <code>generate_lead</code>: the keeper from step 12 already counts the form.</p>
+						</div>
+					</li>
+				</ol>
+			</section>
+
+			<footer>
+				<div class="finish" id="finish">
+					<h2 id="finishTitle">Steps 1 to 5 switch it on</h2>
+					<p id="finishText">Parts 2 and 3 turn the data into something Ads can use. If you stop after step 5, the events are at least being collected.</p>
+				</div>
+				<button class="reset" id="reset" type="button">Clear all ticks</button>
+			</footer>
+		</div>
+
+		<script>
+			(() => {
+				const KEY = "dedede-analytics-setup-v3";
+				const boxes = [...document.querySelectorAll('.step input[type="checkbox"]')];
+				// Steps confirmed from the owner's screenshots start ticked; a saved choice in this browser still wins.
+				const CONFIRMED = ["s1", "s2", "s3", "s4", "s5", "s6", "s11"];
+				let saved = {};
+				try {
+					saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
+				} catch {
+					saved = {};
+				}
+
+				const render = () => {
+					const done = boxes.filter((box) => box.checked).length;
+					for (const box of boxes) box.closest(".step").classList.toggle("done", box.checked);
+					document.getElementById("fill").style.width = `${(done / boxes.length) * 100}%`;
+					document.getElementById("count").textContent = `${done} / ${boxes.length}`;
+					const all = done === boxes.length;
+					document.getElementById("finishTitle").textContent = all ? "All steps done" : "Steps 1 to 5 switch it on";
+					document.getElementById("finishText").textContent = all ? "The site, Tag Manager, Analytics and Ads are connected. Give the audiences a few weeks to fill before judging them." : "Parts 2 and 3 turn the data into something Ads can use. If you stop after step 5, the events are at least being collected.";
+				};
+				const store = () => {
+					try {
+						localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(boxes.map((box) => [box.id, box.checked]))));
+					} catch {
+						/* ticks simply are not remembered */
+					}
+				};
+				for (const box of boxes) {
+					box.checked = saved[box.id] ?? CONFIRMED.includes(box.id);
+					box.addEventListener("change", () => {
+						store();
+						render();
+					});
+				}
+				document.getElementById("reset").addEventListener("click", () => {
+					for (const box of boxes) box.checked = false;
+					store();
+					render();
+				});
+
+				for (const button of document.querySelectorAll(".copy")) {
+					button.type = "button";
+					button.title = "Copy";
+					button.addEventListener("click", async () => {
+						const text = button.textContent.replace(/\s+/g, " ").trim();
+						try {
+							await navigator.clipboard.writeText(text);
+							button.classList.add("ok");
+							setTimeout(() => button.classList.remove("ok"), 900);
+						} catch {
+							const range = document.createRange();
+							range.selectNodeContents(button);
+							const selection = getSelection();
+							selection.removeAllRanges();
+							selection.addRange(range);
+						}
+					});
+				}
+				render();
+			})();
+		</script>
+	</body>
+</html>
