@@ -2,6 +2,31 @@
 
 Milestones, retrospectives and `/simplify` runs. Newest first.
 
+## 2026-12-16: Security dependency pass
+
+Part of the owner's security round-up across projects. No OpenSpec change (dependency bumps may skip it). `pnpm audit` went from 1 critical, 3 high, 5 moderate, 1 low to 0; the advisories that only the packages' own repositories list (astro, domutils, dom-serializer, flatted, undici, neotraverse, brace-expansion, js-yaml, newer minimatch ones) are covered too. The built site is byte-identical to the build before the pass.
+
+### What changed
+
+- pnpm 10.33.2 to 10.34.10 (`packageManager`; the workflows read it from there).
+- astro 7.4.10 to 7.4.14, which brings `@astrojs/internal-helpers` 0.13.3, `@astrojs/runtime` 0.1.3 and vite 8.4.2.
+- Lockfile refreshes within existing ranges: cross-spawn 7.1.2, minimatch 11.0.12, js-yaml 4.3.3, undici 8.14.1, flatted 3.6.1, neotraverse 1.0.2, brace-expansion 1.1.22 and 5.1.4. Every new version was at least 7 days old (minimatch 11.0.13 was not, so 11.0.12).
+- Two new overrides for astro's unused svgo chain: `css-what` 8.1.0 and svgo's `css-select` 7.0.0 (which brings domutils 4.1.2 and dom-serializer 3.2.0). The svgo output for every SVG in `public/images` was checked to be unchanged.
+
+### When each override can go
+
+| Override                                 | Remove when                                                                                                                          |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `minimatch@>=7.0.0 <11.0.1` to `^11.0.1` | ESLint is 10.15 or newer, `@eslint/config-array` 0.23.6 or newer and typescript-eslint 8.73 or newer: they then ask for minimatch 11 |
+| `css-what@>=7.0.0 <8.1.0` to `^8.1.0`    | svgo releases a version that asks for css-what 8.1 or newer (svg/svgo issue 2349)                                                    |
+| `svgo>css-select` to `^7.0.0`            | svgo releases a version that asks for css-select 7; remove together with the css-what override                                       |
+
+### Retrospective
+
+- **Worked well:** testing every fix in a scratch copy during the audit, so the real pass held no surprises.
+- **Surprise:** Dependabot's security updates fail for this repo (`security_update_not_possible`), so its alerts do not close by themselves. Neither GitHub nor `pnpm audit` checks the pnpm version itself.
+- **Watch next time:** a plain `pnpm update` takes versions only a few days old; pass `--config.minimumReleaseAge=10080` to keep the 7-day rule.
+
 ## 2026-11-11: Contact intent events (OpenSpec change `contact-intent-events`)
 
 Contact link clicks and the problem type now reach `dataLayer`; the owner wired them to GA4 in Tag Manager the same day. Archived as `2026-11-11-contact-intent-events`.

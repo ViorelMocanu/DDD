@@ -4,7 +4,7 @@ Living file. Overwritten after every completed step so a cut-off session can be 
 
 ## Task
 
-None in progress.
+None in progress. The security dependency pass of 2026-12-16 is applied in the working tree, not yet committed (`package.json`, `pnpm-lock.yaml`, this file and `docs/agent/change-log.md`). Details and when each override can go: `docs/agent/change-log.md`.
 
 - The Astro rewrite is live since 2026-11-11 (`openspec/changes/archive/2026-11-11-astro-rewrite/`, closing state in `docs/state/2026-11-11-1130-astro-rewrite-live.md`).
 - `contact-intent-events` is live and archived (`openspec/changes/archive/2026-11-11-contact-intent-events/`): contact link clicks push `contactTelefon`, `contactWhatsapp`, `contactEmail`; `formularTrimis` carries `tip_problema`. The owner published the matching Tag Manager version on 2026-11-11; a phone click on the live site was seen reaching GA4 as `contact_phone` after consent.
@@ -24,8 +24,8 @@ None in progress.
 
 Waiting for the owner. Open items, all theirs:
 
-1. Rotate the database password and revoke the old SendGrid key.
-2. Around 2026-11-18: delete `_elderjs/` and `resources/script.js` on the server; then an agent removes their two protect lines from `.github/workflows/deploy.yml`.
+1. Server clean-up after the old `eval()` endpoint, in this order (still open on 2026-12-16): look for unknown files (a deploy dry run lists them as `*deleting`), delete `_elderjs/` and `resources/script.js`, then change the database password in `env.php`, revoke the old SendGrid key, and check whether the 37-byte `.env` in commit `da38936` held a real key. A database failure never blocks the form's emails, so the password change cannot lose a lead.
+2. After `_elderjs/` and `resources/script.js` are gone from the server: an agent removes their two protect lines from `.github/workflows/deploy.yml`.
 3. Decide whether the deploy workflow should flush the SiteGround cache itself.
 4. Finish the Google side (owner), following `docs/guides/analytics-setup.html`: star `generate_lead`, `contact_phone`, `contact_whatsapp` as key events once they appear in GA4 (step 7), link Ads (step 8), build audiences (step 9).
 5. Tidy the Ads conversion actions (owner, steps 12 to 15 of the same page). Seen on 2026-11-13: `AW-10780123066` belongs to the DeDeDe.ro Ads account; its three form actions and five call actions are all Primary and none of the form actions is recording. Plan: confirm which action carries the label the site sends (`ADS_CONVERSIE` in `src/scripts/contact-form.ts`), keep that one and `Calls from ads` Primary, set the rest to Secondary.

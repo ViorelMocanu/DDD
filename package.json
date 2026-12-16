@@ -24,7 +24,7 @@
 		"node": ">=24",
 		"pnpm": ">=10"
 	},
-	"packageManager": "pnpm@10.33.2",
+	"packageManager": "pnpm@10.34.10",
 	"pnpm": {
 		"onlyBuiltDependencies": [
 			"sharp"
@@ -35,11 +35,13 @@
 			}
 		},
 		"overrides": {
-			"minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+			"minimatch@>=7.0.0 <11.0.1": "^11.0.1",
+			"css-what@>=7.0.0 <8.1.0": "^8.1.0",
+			"svgo>css-select": "^7.0.0"
 		}
 	},
 	"dependencies": {
-		"astro": "^7.4.10"
+		"astro": "^7.4.14"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
