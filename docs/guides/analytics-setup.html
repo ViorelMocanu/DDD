@@ -4,7 +4,7 @@
 		<title>DeDeDe Analytics Setup</title>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" />
 		<style>
 			/* Layout: one reading column. A sticky progress strip on top, three parts (Tag Manager, Analytics, Ads),
    each a list of numbered steps with a checkbox. The site's own navy, signal yellow and coral carry the identity. */
@@ -23,12 +23,11 @@
 				--code-bg: #e8ecf8;
 				--note-bg: #fff6c7;
 				--note-fg: #4a3d00;
-				--display: "Archivo", "Segoe UI", system-ui, sans-serif;
-				--body: "Archivo", "Segoe UI", system-ui, sans-serif;
+				--sans: "Archivo", "Segoe UI", system-ui, sans-serif;
 				--mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 			}
 			@media (prefers-color-scheme: dark) {
-				:root:not([data-theme="light"]) {
+				:root {
 					--bg: #091437;
 					--surface: #101f52;
 					--fg: #eef1fb;
@@ -36,8 +35,6 @@
 					--line: #263674;
 					--navy: #050c26;
 					--on-navy: #eef1fb;
-					--yellow: #ffdf3d;
-					--on-yellow: #0c1b45;
 					--coral: #ff7592;
 					--done: #5fd79b;
 					--code-bg: #1a2b68;
@@ -46,30 +43,13 @@
 					color-scheme: dark;
 				}
 			}
-			:root[data-theme="dark"] {
-				--bg: #091437;
-				--surface: #101f52;
-				--fg: #eef1fb;
-				--muted: #a6b1d9;
-				--line: #263674;
-				--navy: #050c26;
-				--on-navy: #eef1fb;
-				--yellow: #ffdf3d;
-				--on-yellow: #0c1b45;
-				--coral: #ff7592;
-				--done: #5fd79b;
-				--code-bg: #1a2b68;
-				--note-bg: #3a3206;
-				--note-fg: #ffe98a;
-				color-scheme: dark;
-			}
 			* {
 				box-sizing: border-box;
 			}
 			body {
 				background: var(--bg);
 				color: var(--fg);
-				font-family: var(--body);
+				font-family: var(--sans);
 				font-size: 16px;
 				line-height: 1.55;
 			}
@@ -139,7 +119,6 @@
 				padding-block: 40px 8px;
 			}
 			h1 {
-				font-family: var(--display);
 				font-weight: 800;
 				font-size: clamp(30px, 6vw, 44px);
 				line-height: 1.05;
@@ -190,7 +169,6 @@
 				margin: 0 0 4px;
 			}
 			h2 {
-				font-family: var(--display);
 				font-weight: 800;
 				font-size: 26px;
 				line-height: 1.15;
@@ -213,7 +191,6 @@
 				display: flex;
 				flex-direction: column;
 				gap: 12px;
-				counter-reset: none;
 			}
 			.step {
 				background: var(--surface);
@@ -243,20 +220,18 @@
 				font: 800 13px var(--mono);
 				color: var(--fg);
 			}
-			:root[data-theme="dark"] .step input[type="checkbox"] {
-				border-color: var(--muted);
-			}
-			@media (prefers-color-scheme: dark) {
-				:root:not([data-theme="light"]) .step input[type="checkbox"] {
-					border-color: var(--muted);
-				}
-			}
 			.step input[type="checkbox"]::before {
 				content: attr(data-n);
 			}
 			.step input[type="checkbox"]:checked {
 				background: var(--done);
 				border-color: var(--done);
+			}
+			/* After :checked on purpose: in dark mode every ring stays muted, ticked or not. */
+			@media (prefers-color-scheme: dark) {
+				:root .step input[type="checkbox"] {
+					border-color: var(--muted);
+				}
 			}
 			.step input[type="checkbox"]:checked::before {
 				content: "\2713";
@@ -287,7 +262,6 @@
 				margin: 0 0 10px;
 			}
 			.step p:last-child,
-			.step ul:last-child,
 			.step .tbl:last-child {
 				margin-bottom: 0;
 			}
@@ -497,7 +471,7 @@
 				<p class="where">Open <a href="https://tagmanager.google.com/" target="_blank" rel="noopener">tagmanager.google.com</a> and pick the container <code>GTM-NGTSNLX</code>.</p>
 				<ol class="steps">
 					<li class="step">
-						<label><input type="checkbox" id="s1" data-n="1" aria-label="Step 1 done" /></label>
+						<label><input type="checkbox" id="s1" data-n="1" checked aria-label="Step 1 done" /></label>
 						<div class="body">
 							<span class="tag seen">Seen in your screenshots</span>
 							<h3>Create the variable that reads the problem type</h3>
@@ -527,7 +501,7 @@
 					</li>
 
 					<li class="step">
-						<label><input type="checkbox" id="s2" data-n="2" aria-label="Step 2 done" /></label>
+						<label><input type="checkbox" id="s2" data-n="2" checked aria-label="Step 2 done" /></label>
 						<div class="body">
 							<span class="tag seen">Seen in your screenshots</span>
 							<h3>Create four triggers</h3>
@@ -562,7 +536,7 @@
 					</li>
 
 					<li class="step">
-						<label><input type="checkbox" id="s3" data-n="3" aria-label="Step 3 done" /></label>
+						<label><input type="checkbox" id="s3" data-n="3" checked aria-label="Step 3 done" /></label>
 						<div class="body">
 							<span class="tag seen">Seen in your screenshots</span>
 							<h3>Create four Analytics event tags</h3>
@@ -616,7 +590,7 @@
 					</li>
 
 					<li class="step">
-						<label><input type="checkbox" id="s4" data-n="4" aria-label="Step 4 done" /></label>
+						<label><input type="checkbox" id="s4" data-n="4" checked aria-label="Step 4 done" /></label>
 						<div class="body">
 							<span class="tag seen">Seen in your screenshots</span>
 							<h3>Test in Preview before publishing</h3>
@@ -632,7 +606,7 @@
 					</li>
 
 					<li class="step">
-						<label><input type="checkbox" id="s5" data-n="5" aria-label="Step 5 done" /></label>
+						<label><input type="checkbox" id="s5" data-n="5" checked aria-label="Step 5 done" /></label>
 						<div class="body">
 							<span class="tag seen">Published</span>
 							<h3>Publish the container</h3>
@@ -675,7 +649,7 @@
 				<p class="where">Open <a href="https://analytics.google.com/" target="_blank" rel="noopener">analytics.google.com</a>, property <code>G-6GTBW520N1</code>, then the <b>Admin</b> cog at the bottom left.</p>
 				<ol class="steps">
 					<li class="step">
-						<label><input type="checkbox" id="s6" data-n="6" aria-label="Step 6 done" /></label>
+						<label><input type="checkbox" id="s6" data-n="6" checked aria-label="Step 6 done" /></label>
 						<div class="body">
 							<h3>Register the problem type as a dimension</h3>
 							<p class="path">Admin &rsaquo; Data display &rsaquo; <b>Custom definitions</b> &rsaquo; Create custom dimension</p>
@@ -847,7 +821,7 @@
 					</li>
 
 					<li class="step">
-						<label><input type="checkbox" id="s11" data-n="11" aria-label="Step 11 done" /></label>
+						<label><input type="checkbox" id="s11" data-n="11" checked aria-label="Step 11 done" /></label>
 						<div class="body">
 							<h3>Tell Claude it is published</h3>
 							<p>After step 5 at the earliest. I will then check the live site sends the new events to Analytics and close the work item in the repository (archive the OpenSpec change <code>contact-intent-events</code>).</p>
@@ -960,7 +934,7 @@
 			</section>
 
 			<footer>
-				<div class="finish" id="finish">
+				<div class="finish">
 					<h2 id="finishTitle">Steps 1 to 5 switch it on</h2>
 					<p id="finishText">Parts 2 and 3 turn the data into something Ads can use. If you stop after step 5, the events are at least being collected.</p>
 				</div>
@@ -968,27 +942,30 @@
 			</footer>
 		</div>
 
+		<!-- GTM-NGTSNLX and AW-10780123066 come from src/scripts/analytics.ts; the conversion label from ADS_CONVERSIE in src/scripts/contact-form.ts. Update this page if they change. -->
 		<script>
 			(() => {
 				const KEY = "dedede-analytics-setup-v3";
 				const boxes = [...document.querySelectorAll('.step input[type="checkbox"]')];
-				// Steps confirmed from the owner's screenshots start ticked; a saved choice in this browser still wins.
-				const CONFIRMED = ["s1", "s2", "s3", "s4", "s5", "s6", "s11"];
+				const fill = document.getElementById("fill");
+				const count = document.getElementById("count");
+				const finishTitle = document.getElementById("finishTitle");
+				const finishText = document.getElementById("finishText");
+				// The markup holds the not-finished text and, as checked, the steps already confirmed; a saved choice in this browser still wins.
+				const notFinished = [finishTitle.textContent, finishText.textContent];
 				let saved = {};
 				try {
 					saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
 				} catch {
-					saved = {};
+					/* nothing saved yet, or unreadable */
 				}
 
 				const render = () => {
 					const done = boxes.filter((box) => box.checked).length;
 					for (const box of boxes) box.closest(".step").classList.toggle("done", box.checked);
-					document.getElementById("fill").style.width = `${(done / boxes.length) * 100}%`;
-					document.getElementById("count").textContent = `${done} / ${boxes.length}`;
-					const all = done === boxes.length;
-					document.getElementById("finishTitle").textContent = all ? "All steps done" : "Steps 1 to 5 switch it on";
-					document.getElementById("finishText").textContent = all ? "The site, Tag Manager, Analytics and Ads are connected. Give the audiences a few weeks to fill before judging them." : "Parts 2 and 3 turn the data into something Ads can use. If you stop after step 5, the events are at least being collected.";
+					fill.style.width = `${(done / boxes.length) * 100}%`;
+					count.textContent = `${done} / ${boxes.length}`;
+					[finishTitle.textContent, finishText.textContent] = done === boxes.length ? ["All steps done", "The site, Tag Manager, Analytics and Ads are connected. Give the audiences a few weeks to fill before judging them."] : notFinished;
 				};
 				const store = () => {
 					try {
@@ -998,7 +975,7 @@
 					}
 				};
 				for (const box of boxes) {
-					box.checked = saved[box.id] ?? CONFIRMED.includes(box.id);
+					box.checked = saved[box.id] ?? box.defaultChecked;
 					box.addEventListener("change", () => {
 						store();
 						render();
@@ -1011,7 +988,6 @@
 				});
 
 				for (const button of document.querySelectorAll(".copy")) {
-					button.type = "button";
 					button.title = "Copy";
 					button.addEventListener("click", async () => {
 						const text = button.textContent.replace(/\s+/g, " ").trim();

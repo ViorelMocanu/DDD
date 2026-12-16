@@ -4,7 +4,7 @@ Living file. Overwritten after every completed step so a cut-off session can be 
 
 ## Task
 
-None in progress. The security dependency pass of 2026-12-16 is applied in the working tree, not yet committed (`package.json`, `pnpm-lock.yaml`, this file and `docs/agent/change-log.md`). Details and when each override can go: `docs/agent/change-log.md`.
+None in progress. The security dependency pass of 2026-12-16 is committed (`98e5bbd`); the `/simplify` run after it is in the working tree, not yet committed (`package.json`, `pnpm-lock.yaml`, `docs/guides/analytics-setup.html`, this file and `docs/agent/change-log.md`). Details and when each override can go: `docs/agent/change-log.md`.
 
 - The Astro rewrite is live since 2026-11-11 (`openspec/changes/archive/2026-11-11-astro-rewrite/`, closing state in `docs/state/2026-11-11-1130-astro-rewrite-live.md`).
 - `contact-intent-events` is live and archived (`openspec/changes/archive/2026-11-11-contact-intent-events/`): contact link clicks push `contactTelefon`, `contactWhatsapp`, `contactEmail`; `formularTrimis` carries `tip_problema`. The owner published the matching Tag Manager version on 2026-11-11; a phone click on the live site was seen reaching GA4 as `contact_phone` after consent.
@@ -33,4 +33,4 @@ Waiting for the owner. Open items, all theirs:
 
 ## /simplify bookkeeping
 
-The last run (2026-11-11, second of the day) covered `a235dfd` to `ed4d7ea` plus the working tree. The next run starts from the owner's commit of that work and covers everything after it, committed or not. Runs are logged in `docs/agent/change-log.md`.
+The last run (2026-12-16) covered `92d518b` to `98e5bbd` plus the working tree. The next run starts from the owner's commit of that work and covers everything after it, committed or not. Runs are logged in `docs/agent/change-log.md`.
