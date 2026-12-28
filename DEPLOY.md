@@ -53,7 +53,6 @@ The form keeps its rate-limit counters in a folder named `dedede-form-limits` ne
     - `php_errorlog` in `public_html` has no new `sideform:` line. A "lead not stored" line usually means a value was longer than its column: compare `SHOW CREATE TABLE dedede_contact` with the limits near the top of the validation block in `public/sideform.php`.
 6. In Site Tools > Speed > Caching, flush the cache.
 7. Because the old endpoint could run code sent by visitors, treat the server as possibly tampered with: change the database password (and update `env.php`), revoke the SendGrid API key, and look through `public_html` for files you do not recognise.
-8. One week later, delete `_elderjs/` and `resources/script.js` on the server and remove their two `--filter='P ...'` lines from `.github/workflows/deploy.yml`. They are kept at first so browsers holding a cached copy of an old page still find its CSS and JavaScript.
 
 ## Method A: GitHub Actions (recommended)
 
@@ -82,7 +81,7 @@ Run it: Actions > Deploy to SiteGround > Run workflow. Leave "Only list what wou
 
 1. `pnpm verify && pnpm test && pnpm build`
 2. Upload the contents of `dist/` to `public_html` with SFTP, including the hidden `.htaccess`.
-3. Delete on the server what is no longer in `dist/`: `sendgrid-php/`, `env-exemplu.php`, `resources/style.scss`, `resources/style.css`, `resources/style.css.map`. A week later also `_elderjs/` and `resources/script.js`.
+3. Delete on the server what is not in `dist/`, except the server-only files listed at the top and files you put there yourself.
 4. Continue with step 4 of the checklist.
 
 ## Changing the PHP version

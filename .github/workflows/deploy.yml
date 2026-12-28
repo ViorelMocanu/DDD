@@ -47,10 +47,8 @@ jobs:
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           # "P" filters protect server-only files from --delete.
-          # The last two keep the old site's CSS and JS for browsers that still hold a cached old page; remove them (and the files) a week after the first deploy.
           rsync --recursive --links --times --compress --delete --itemize-changes $DRY_RUN \
             --filter='P env.php' --filter='P .well-known/' --filter='P php_errorlog' \
-            --filter='P _elderjs/' --filter='P resources/script.js' \
             -e "ssh -p $SSH_PORT -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
             dist/ "$SSH_USER@$SSH_HOST:$REMOTE_PATH/"
 

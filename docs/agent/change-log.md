@@ -2,6 +2,26 @@
 
 Milestones, retrospectives and `/simplify` runs. Newest first.
 
+## 2026-12-28: Leftovers of the old site removed (OpenSpec change `remove-legacy-leftovers`)
+
+Settled by the owner after a codebase audit. Not deployed yet. Archived as `2026-12-28-remove-legacy-leftovers`.
+
+### What changed
+
+- `robotfilter.htm`, one unfinished sentence that nothing linked to, is gone from the build.
+- The deploy no longer protects `_elderjs/` and `resources/script.js`: the next real deploy deletes them from the server.
+- The six hidden campaign fields are gone from the contact form. The script sends the same values straight from the address. The request was compared before and after for 12 cases (repeated, empty, encoded and very long values, and an address cleaned after load) and is identical.
+
+### Retrospective
+
+- **Watch next time:** with the computer at 68 to 99% CPU, the first browser tests after a cold start can time out at 30 seconds (in four of five cold starts). The network recordings show the local preview server leaving its own style sheet, font and images unanswered for 10 to 30 seconds, also on pages that did not change. Repeat the timed-out test before looking for a fault in the page.
+
+### /simplify runs
+
+| Date       | Base      | End point                             | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------- | --------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-28 | `79e7c4f` | `79e7c4f` + working tree, uncommitted | Scope: the removal of the leftovers. Four review agents (reuse, simplification, efficiency, altitude); nothing to change in the logic. Fixed: the build requirement names what is still requested instead of what the old site used; the by-hand deploy states the rule instead of a file list; the parity mask and its comment are shorter; a note at the campaign names points to their copy in `sideform.php`; a repeated line in `session-resume.md` is gone. Skipped: one shared list of campaign names (PHP, an inlined script and a browser test cannot import the same file); a new requirement and test for reading the values at load (new scope); the hidden fields `urlAjax` and `side_url`, which nothing reads (owner decision). The next run starts from the owner's commit of this work. |
+
 ## 2026-12-16: Security dependency pass
 
 Part of the owner's security round-up across projects. No OpenSpec change (dependency bumps may skip it). `pnpm audit` went from 1 critical, 3 high, 5 moderate, 1 low to 0; the advisories that only the packages' own repositories list (astro, domutils, dom-serializer, flatted, undici, neotraverse, brace-expansion, js-yaml, newer minimatch ones) are covered too. The built site is byte-identical to the build before the pass.

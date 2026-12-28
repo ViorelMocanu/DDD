@@ -153,7 +153,7 @@ test.describe("contact form", () => {
 		await expect(page.locator("#sideform")).toHaveClass(/Success/);
 		await expect(page.locator("#raspuns")).toHaveText(ACCEPTED.message);
 		await expect(page.locator("#side_submit_text")).toHaveText("Formularul a fost trimis!");
-		expect(payload).toMatchObject({ side_name: "Ion Popescu", side_telephone: "0744885566", side_email: "ion@example.com", side_tip: "dezinsectie", datasent: "true", utm_source: "google", utm_campaign: "toamna", gclid: "abc123", side_verificare: "" });
+		expect(payload).toMatchObject({ side_name: "Ion Popescu", side_telephone: "0744885566", side_email: "ion@example.com", side_tip: "dezinsectie", datasent: "true", utm_source: "google", utm_medium: "", utm_term: "", utm_content: "", utm_campaign: "toamna", gclid: "abc123", side_verificare: "" });
 		expect(payload["side_url"]).toContain("/contact/");
 		const expected = ["formularInitializat", "formularTrimis", "gtag:event:conversion", "conversieAcceptata"];
 		expect((await dataLayer(page)).filter((event) => expected.includes(event))).toEqual(expected);

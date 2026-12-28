@@ -8,7 +8,7 @@ How the built site is served and deployed on SiteGround: server configuration, s
 
 ### Requirement: Server configuration ships with the build
 
-The build output SHALL contain the Apache configuration, the endpoint and every static file the legacy site served, and nothing that must stay private.
+The build output SHALL contain the Apache configuration, the endpoint and every static file of the legacy site that pages, browsers or outside services still request, and nothing that must stay private.
 
 #### Scenario: Output inventory
 

@@ -6,6 +6,7 @@ const REGEX_EMAIL = /^([a-zA-Z0-9_.\-+])+@(([a-zA-Z0-9-])+\.)+[a-zA-Z0-9]{2,}$/;
 // The same rule as in public/sideform.php: spaces, dots, dashes and brackets are ignored, then 9 to 15 digits with an optional +.
 const REGEX_TELEFON = /^\+?[0-9]{9,15}$/;
 const SEPARATORI_TELEFON = /[\s.\-()]+/g;
+// The same names as in public/sideform.php, which ignores any other.
 const CAMPURI_URMARIRE = ["utm_source", "utm_medium", "utm_term", "utm_content", "utm_campaign", "gclid"] as const;
 const CAMPURI_OPTIONALE = new Set(["side_mesaj"]);
 const TEXT_RETRIMITE = "Retrimite formularul →";
@@ -37,6 +38,8 @@ function doarText(html: string): string {
 function porneste(form: HTMLFormElement): void {
 	const textButon = document.getElementById("side_submit_text");
 	const raspuns = document.getElementById("raspuns");
+	// Campaign parameters from the landing URL travel with the lead. Read at load, in case another script cleans the address later.
+	const parametri = new URLSearchParams(window.location.search);
 
 	const valoare = (id: string): string => form.querySelector<Camp>(`#${id}`)?.value ?? "";
 
@@ -67,7 +70,8 @@ function porneste(form: HTMLFormElement): void {
 
 	const trimite = async (): Promise<void> => {
 		const date: Record<string, string> = { datasent: "true", side_url: window.location.href };
-		for (const id of ["side_name", "side_email", "side_telephone", "side_tip", "side_mesaj", "side_verificare", ...CAMPURI_URMARIRE]) date[id] = valoare(id);
+		for (const id of ["side_name", "side_email", "side_telephone", "side_tip", "side_mesaj", "side_verificare"]) date[id] = valoare(id);
+		for (const id of CAMPURI_URMARIRE) date[id] = parametri.get(id) ?? "";
 
 		let rezultat: Raspuns;
 		try {
@@ -91,13 +95,6 @@ function porneste(form: HTMLFormElement): void {
 		stare("Success", "Formularul a fost trimis!");
 		eveniment("conversieAcceptata");
 	};
-
-	// Campaign parameters from the landing URL travel with the lead.
-	const parametri = new URLSearchParams(window.location.search);
-	for (const id of CAMPURI_URMARIRE) {
-		const camp = form.querySelector<HTMLInputElement>(`#${id}`);
-		if (camp) camp.value = parametri.get(id) ?? "";
-	}
 
 	form.addEventListener("submit", (trimitere) => {
 		trimitere.preventDefault();
