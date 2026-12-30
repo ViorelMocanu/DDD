@@ -79,6 +79,10 @@ If a check cannot run, say which one and why. Do not describe unverified work as
 - Windows is the development machine: PowerShell is the primary shell, paths use `G:\_Projects\DDD`.
 - Suggested commit messages follow Conventional Commits and contain no double quotes or backticks.
 
+## Ideas from the newsletters knowledge index
+
+Check `G:/_Projects/newsletters/_kb/index/by-project/ddd.md` for ideas on local service ads, conversion tracking, the contact page and form, reviews, local search and customer articles. Follow the sources before acting. Append decisions to `G:/_Projects/newsletters/_kb/feedback/ddd.jsonl` using the contract in `G:/_Projects/newsletters/_kb/README.md`. For engineering practices that fit any repo (coding agents, testing, review, CI, dependencies), read the Top 15 of `G:/_Projects/newsletters/_kb/index/by-project/all-repos.md` the same way, and record a decision on one of those in this project's feedback file too, so the idea stays open for the other repos. Keep account numbers and customer details out of the notes. Never edit other files in that repo.
+
 ## Pointers
 
 - Deploy and server setup: `DEPLOY.md`

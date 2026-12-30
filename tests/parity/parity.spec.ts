@@ -24,7 +24,7 @@ function structure(): string[] {
 			if (text) lines.push(`${" ".repeat(depth)}"${text}"`);
 			return;
 		}
-		if (!(node instanceof Element) || node.matches("script, #side_verificare, [id^=utm_], #gclid")) return;
+		if (!(node instanceof Element) || node.matches("script, input.Hidden")) return;
 		const attributes = [...node.attributes]
 			.filter((attribute) => attribute.name !== "this")
 			.map((attribute) => {

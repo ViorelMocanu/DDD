@@ -2,9 +2,13 @@
 
 Milestones, retrospectives and `/simplify` runs. Newest first.
 
+## 2026-12-29: Unused form fields removed (OpenSpec change `remove-unused-form-fields`)
+
+The hidden fields `urlAjax` and `side_url` are gone from the contact form; nothing read them. The request still carries a value named `side_url`, which the script takes from the page address and the endpoint stores with the lead. It was compared before and after for the same 12 cases as the day before and is identical. The browser test now checks the whole request. The full browser suite passed (76 of 76) after the local preview server had answered quickly a few times before the start, which avoids the cold-start timeouts described below. Not deployed yet. Archived as `2026-12-29-remove-unused-form-fields`.
+
 ## 2026-12-28: Leftovers of the old site removed (OpenSpec change `remove-legacy-leftovers`)
 
-Settled by the owner after a codebase audit. Not deployed yet. Archived as `2026-12-28-remove-legacy-leftovers`.
+Settled by the owner after a codebase audit. Live since 2026-12-28. Archived as `2026-12-28-remove-legacy-leftovers`.
 
 ### What changed
 
